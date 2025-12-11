@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US AQI Calculator - EPA Standard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group small {
+            display: block;
+            color: #888;
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-group input:hover {
+            border-color: #aaa;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            margin-bottom: 30px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s ease;
+        }
+
+        .result-container.show {
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .aqi-value {
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 16px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .aqi-category {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .aqi-description {
+            font-size: 0.95rem;
+            color: #555;
+            max-width: 500px;
+        }
+
+        .aqi-legend {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .aqi-legend h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #444;
+            text-align: center;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .legend-item {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .legend-range {
+            display: block;
+            font-size: 0.75rem;
+            margin-top: 4px;
+            opacity: 0.9;
+        }
+
+        /* AQI Color classes */
+        .aqi-good {
+            background-color: #00e400;
+            color: #fff;
+        }
+
+        .aqi-moderate {
+            background-color: #ffff00;
+            color: #333;
+        }
+
+        .aqi-unhealthy-sensitive {
+            background-color: #ff7e00;
+            color: #fff;
+        }
+
+        .aqi-unhealthy {
+            background-color: #ff0000;
+            color: #fff;
+        }
+
+        .aqi-very-unhealthy {
+            background-color: #8f3f97;
+            color: #fff;
+        }
+
+        .aqi-hazardous {
+            background-color: #7e0023;
+            color: #fff;
+        }
+
+        .placeholder {
+            color: #999;
+            font-size: 1.1rem;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateX(-4px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .back-button svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .back-button:hover svg {
+            transform: translateX(-2px);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .back-button {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+
+            .aqi-value {
+                font-size: 3.5rem;
+            }
+
+            .container {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Back to Home Button -->
+    <a href="../../index.html" class="back-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back to Home
+    </a>
+
+    <div class="container">
+        <h1>🌍 US AQI Calculator</h1>
+        <p class="subtitle">EPA Standard Air Quality Index Calculator</p>
+
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="pm25">PM2.5</label>
+                <input type="number" id="pm25" placeholder="0.0" step="0.1" min="0">
+                <small>µg/m³</small>
+            </div>
+            <div class="input-group">
+                <label for="pm10">PM10</label>
+                <input type="number" id="pm10" placeholder="0" step="1" min="0">
+                <small>µg/m³</small>
+            </div>
+            <div class="input-group">
+                <label for="o3">O₃ (Ozone)</label>
+                <input type="number" id="o3" placeholder="0" step="1" min="0">
+                <small>µg/m³</small>
+            </div>
+            <div class="input-group">
+                <label for="no2">NO₂</label>
+                <input type="number" id="no2" placeholder="0.0" step="0.1" min="0">
+                <small>ppb</small>
+            </div>
+            <div class="input-group">
+                <label for="co">CO (Carbon Monoxide)</label>
+                <input type="number" id="co" placeholder="0.0" step="0.1" min="0">
+                <small>ppm</small>
+            </div>
+            <div class="input-group">
+                <label for="so2">SO₂ (Sulfur Dioxide)</label>
+                <input type="number" id="so2" placeholder="0" step="1" min="0">
+                <small>ppb</small>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateAndDisplay()">Calculate AQI</button>
+
+        <div class="result-container" id="resultContainer">
+            <p class="placeholder">Enter pollutant values and click Calculate</p>
+        </div>
+
+        <div class="aqi-legend">
+            <h3>📐 EPA AQI Formula</h3>
+            <div
+                style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 24px; font-size: 0.9rem; line-height: 1.6;">
+                <p style="margin-bottom: 12px;"><strong>The AQI for each pollutant is calculated using:</strong></p>
+                <div
+                    style="background: white; padding: 16px; border-radius: 8px; margin: 12px 0; text-align: center; font-family: 'Courier New', monospace; font-size: 1rem;">
+                    <strong>AQI = [(I<sub>High</sub> - I<sub>Low</sub>) / (C<sub>High</sub> - C<sub>Low</sub>)] × (C -
+                        C<sub>Low</sub>) + I<sub>Low</sub></strong>
+                </div>
+                <p style="margin-top: 12px;"><strong>Where:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 8px;">
+                    <li><strong>C</strong> = Measured pollutant concentration</li>
+                    <li><strong>C<sub>Low</sub></strong> = Concentration breakpoint ≤ C</li>
+                    <li><strong>C<sub>High</sub></strong> = Concentration breakpoint ≥ C</li>
+                    <li><strong>I<sub>Low</sub></strong> = AQI value corresponding to C<sub>Low</sub></li>
+                    <li><strong>I<sub>High</sub></strong> = AQI value corresponding to C<sub>High</sub></li>
+                </ul>
+                <p style="margin-top: 12px; color: #666;"><em>The final AQI is the <strong>maximum</strong> of all
+                        individual pollutant AQIs.</em></p>
+            </div>
+
+            <h3>AQI Categories</h3>
+            <div class="legend-grid">
+                <div class="legend-item aqi-good">
+                    Good
+                    <span class="legend-range">0-50</span>
+                </div>
+                <div class="legend-item aqi-moderate">
+                    Moderate
+                    <span class="legend-range">51-100</span>
+                </div>
+                <div class="legend-item aqi-unhealthy-sensitive">
+                    Unhealthy for Sensitive
+                    <span class="legend-range">101-150</span>
+                </div>
+                <div class="legend-item aqi-unhealthy">
+                    Unhealthy
+                    <span class="legend-range">151-200</span>
+                </div>
+                <div class="legend-item aqi-very-unhealthy">
+                    Very Unhealthy
+                    <span class="legend-range">201-300</span>
+                </div>
+                <div class="legend-item aqi-hazardous">
+                    Hazardous
+                    <span class="legend-range">301-500</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ------------------------------
+        // US AQI Calculator
+        // ------------------------------
+
+        // EPA AQI breakpoints
+        const BREAKPOINTS = {
+            pm25: [
+                { cpLow: 0.0, cpHigh: 12.0, ihLow: 0, ihHigh: 50 },
+                { cpLow: 12.1, cpHigh: 35.4, ihLow: 51, ihHigh: 100 },
+                { cpLow: 35.5, cpHigh: 55.4, ihLow: 101, ihHigh: 150 },
+                { cpLow: 55.5, cpHigh: 150.4, ihLow: 151, ihHigh: 200 },
+                { cpLow: 150.5, cpHigh: 250.4, ihLow: 201, ihHigh: 300 },
+                { cpLow: 250.5, cpHigh: 350.4, ihLow: 301, ihHigh: 400 },
+                { cpLow: 350.5, cpHigh: 500.4, ihLow: 401, ihHigh: 500 }
+            ],
+            pm10: [
+                { cpLow: 0, cpHigh: 54, ihLow: 0, ihHigh: 50 },
+                { cpLow: 55, cpHigh: 154, ihLow: 51, ihHigh: 100 },
+                { cpLow: 155, cpHigh: 254, ihLow: 101, ihHigh: 150 },
+                { cpLow: 255, cpHigh: 354, ihLow: 151, ihHigh: 200 },
+                { cpLow: 355, cpHigh: 424, ihLow: 201, ihHigh: 300 },
+                { cpLow: 425, cpHigh: 504, ihLow: 301, ihHigh: 400 },
+                { cpLow: 505, cpHigh: 604, ihLow: 401, ihHigh: 500 }
+            ],
+            o3: [ // 8-hour O3 (ppb), convert µg/m3 to ppb = µg/m3 * 0.5 approx
+                { cpLow: 0, cpHigh: 54, ihLow: 0, ihHigh: 50 },
+                { cpLow: 55, cpHigh: 70, ihLow: 51, ihHigh: 100 },
+                { cpLow: 71, cpHigh: 85, ihLow: 101, ihHigh: 150 },
+                { cpLow: 86, cpHigh: 105, ihLow: 151, ihHigh: 200 },
+                { cpLow: 106, cpHigh: 200, ihLow: 201, ihHigh: 300 }
+            ],
+            no2: [
+                { cpLow: 0, cpHigh: 53, ihLow: 0, ihHigh: 50 },
+                { cpLow: 54, cpHigh: 100, ihLow: 51, ihHigh: 100 },
+                { cpLow: 101, cpHigh: 360, ihLow: 101, ihHigh: 150 },
+                { cpLow: 361, cpHigh: 649, ihLow: 151, ihHigh: 200 },
+                { cpLow: 650, cpHigh: 1249, ihLow: 201, ihHigh: 300 },
+                { cpLow: 1250, cpHigh: 1649, ihLow: 301, ihHigh: 400 },
+                { cpLow: 1650, cpHigh: 2049, ihLow: 401, ihHigh: 500 }
+            ],
+            co: [ // 8-hour CO (ppm)
+                { cpLow: 0.0, cpHigh: 4.4, ihLow: 0, ihHigh: 50 },
+                { cpLow: 4.5, cpHigh: 9.4, ihLow: 51, ihHigh: 100 },
+                { cpLow: 9.5, cpHigh: 12.4, ihLow: 101, ihHigh: 150 },
+                { cpLow: 12.5, cpHigh: 15.4, ihLow: 151, ihHigh: 200 },
+                { cpLow: 15.5, cpHigh: 30.4, ihLow: 201, ihHigh: 300 },
+                { cpLow: 30.5, cpHigh: 40.4, ihLow: 301, ihHigh: 400 },
+                { cpLow: 40.5, cpHigh: 50.4, ihLow: 401, ihHigh: 500 }
+            ],
+            so2: [ // 1-hour SO2 (ppb)
+                { cpLow: 0, cpHigh: 35, ihLow: 0, ihHigh: 50 },
+                { cpLow: 36, cpHigh: 75, ihLow: 51, ihHigh: 100 },
+                { cpLow: 76, cpHigh: 185, ihLow: 101, ihHigh: 150 },
+                { cpLow: 186, cpHigh: 304, ihLow: 151, ihHigh: 200 },
+                { cpLow: 305, cpHigh: 604, ihLow: 201, ihHigh: 300 },
+                { cpLow: 605, cpHigh: 804, ihLow: 301, ihHigh: 400 },
+                { cpLow: 805, cpHigh: 1004, ihLow: 401, ihHigh: 500 }
+            ]
+        };
+
+        // Calculate AQI for one pollutant
+        function calculatePollutantAQI(concentration, breakpoints) {
+            for (const bp of breakpoints) {
+                if (concentration >= bp.cpLow && concentration <= bp.cpHigh) {
+                    return ((bp.ihHigh - bp.ihLow) / (bp.cpHigh - bp.cpLow)) *
+                        (concentration - bp.cpLow) + bp.ihLow;
+                }
+            }
+            return null;
+        }
+
+        // Main AQI calculator
+        function calculateUSAQI({ pm25, pm10, o3, no2, co, so2 }) {
+            // Ozone conversion: µg/m³ → ppb (approx)
+            const o3_ppb = o3 * 0.5;
+
+            const aqiValues = [];
+
+            if (pm25 != null) aqiValues.push(calculatePollutantAQI(pm25, BREAKPOINTS.pm25));
+            if (pm10 != null) aqiValues.push(calculatePollutantAQI(pm10, BREAKPOINTS.pm10));
+            if (o3 != null) aqiValues.push(calculatePollutantAQI(o3_ppb, BREAKPOINTS.o3));
+            if (no2 != null) aqiValues.push(calculatePollutantAQI(no2, BREAKPOINTS.no2));
+            if (co != null) aqiValues.push(calculatePollutantAQI(co, BREAKPOINTS.co));
+            if (so2 != null) aqiValues.push(calculatePollutantAQI(so2, BREAKPOINTS.so2));
+
+            const valid = aqiValues.filter(v => v !== null);
+
+            return valid.length > 0 ? Math.round(Math.max(...valid)) : null;
+        }
+
+        // Get AQI category information
+        function getAQIInfo(aqi) {
+            if (aqi <= 50) {
+                return {
+                    category: 'Good',
+                    className: 'aqi-good',
+                    description: 'Air quality is satisfactory, and air pollution poses little or no risk.'
+                };
+            } else if (aqi <= 100) {
+                return {
+                    category: 'Moderate',
+                    className: 'aqi-moderate',
+                    description: 'Air quality is acceptable. However, there may be a risk for some people, particularly those who are unusually sensitive to air pollution.'
+                };
+            } else if (aqi <= 150) {
+                return {
+                    category: 'Unhealthy for Sensitive Groups',
+                    className: 'aqi-unhealthy-sensitive',
+                    description: 'Members of sensitive groups may experience health effects. The general public is less likely to be affected.'
+                };
+            } else if (aqi <= 200) {
+                return {
+                    category: 'Unhealthy',
+                    className: 'aqi-unhealthy',
+                    description: 'Some members of the general public may experience health effects; members of sensitive groups may experience more serious health effects.'
+                };
+            } else if (aqi <= 300) {
+                return {
+                    category: 'Very Unhealthy',
+                    className: 'aqi-very-unhealthy',
+                    description: 'Health alert: The risk of health effects is increased for everyone.'
+                };
+            } else {
+                return {
+                    category: 'Hazardous',
+                    className: 'aqi-hazardous',
+                    description: 'Health warning of emergency conditions: everyone is more likely to be affected.'
+                };
+            }
+        }
+
+        // Calculate and display results
+        function calculateAndDisplay() {
+            const pm25 = parseFloat(document.getElementById('pm25').value) || null;
+            const pm10 = parseFloat(document.getElementById('pm10').value) || null;
+            const o3 = parseFloat(document.getElementById('o3').value) || null;
+            const no2 = parseFloat(document.getElementById('no2').value) || null;
+            const co = parseFloat(document.getElementById('co').value) || null;
+            const so2 = parseFloat(document.getElementById('so2').value) || null;
+
+            if (pm25 === null && pm10 === null && o3 === null && no2 === null && co === null && so2 === null) {
+                alert('Please enter at least one pollutant value');
+                return;
+            }
+
+            const aqi = calculateUSAQI({ pm25, pm10, o3, no2, co, so2 });
+
+            if (aqi === null) {
+                alert('Unable to calculate AQI. Please check your input values.');
+                return;
+            }
+
+            const info = getAQIInfo(aqi);
+            const resultContainer = document.getElementById('resultContainer');
+
+            resultContainer.className = `result-container show ${info.className}`;
+            resultContainer.innerHTML = `
+                <div class="aqi-value">${aqi}</div>
+                <div class="aqi-category">${info.category}</div>
+                <div class="aqi-description">${info.description}</div>
+            `;
+        }
+
+        // Allow Enter key to calculate
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    calculateAndDisplay();
+                }
+            });
+        });
+
+        // Pre-fill values from URL parameters or use defaults
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+
+            document.getElementById('pm25').value = params.get('pm25') || '230';
+            document.getElementById('pm10').value = params.get('pm10') || '232.4';
+            document.getElementById('o3').value = params.get('o3') || '61';
+            document.getElementById('no2').value = params.get('no2') || '27.2';
+            document.getElementById('co').value = params.get('co') || '1.412';
+            document.getElementById('so2').value = params.get('so2') || '38.9';
+
+            // Auto-calculate if any parameters are present
+            if (params.toString()) {
+                calculateAndDisplay();
+            }
+        });
+    </script>
+</body>
+
+</html>

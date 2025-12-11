@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌤️</text></svg>">
+  
+  <title>The Science Behind Our Comfort Index - WeatherWise Blog</title>
+  <meta name="description" content="Dive deep into how WeatherWise calculates outdoor comfort using advanced algorithms.">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <a href="../../../index.html" class="logo">
+        <svg width="180" height="36" viewBox="0 0 180 36" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#5EFF9D;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#4A90E2;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <text x="0" y="26" font-family="'Outfit', sans-serif" font-size="26" font-weight="700" fill="url(#logoGradient)">WeatherWise</text>
+        </svg>
+      </a>
+      <div class="nav-links">
+        <a href="../../../index.html" class="nav-link">Home</a>
+        <a href="../../html/blog.html" class="nav-link">Blog</a>
+        <a href="../../html/comfort-formula.html" class="nav-link">Comfort Index</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <article class="blog-post">
+      <div class="post-header">
+        <a href="../../html/blog.html" class="back-link">← Back to Blog</a>
+        <span class="post-icon">🌡️</span>
+        <div class="post-meta">
+          <span>📅 December 8, 2025</span>
+          <span>⏱️ 7 min read</span>
+          <span>✍️ WeatherWise Team</span>
+        </div>
+        <h1 class="post-title">The Science Behind Our Comfort Index</h1>
+        <div class="post-tags">
+          <span class="tag">Technology</span>
+          <span class="tag">Algorithm</span>
+        </div>
+      </div>
+
+      <div class="post-content">
+        <p class="lead">Have you ever wondered how WeatherWise distills complex weather data into a single, actionable comfort score? Let's explore the sophisticated algorithm that powers our Outdoor Comfort Index.</p>
+
+        <h2>Why We Built the Comfort Index</h2>
+        <p>Traditional weather apps provide raw data: temperature, humidity, wind speed, etc. But they leave it to you to figure out what this all means for your outdoor plans. Should you go for that run? Is it a good day for a picnic? Will the kids be comfortable at the park?</p>
+
+        <p>The Outdoor Comfort Index solves this problem by analyzing multiple weather factors simultaneously and providing a single score from 0-100 that tells you exactly how comfortable it will be outside.</p>
+
+        <div class="highlight-box">
+          <h3>The Seven Core Parameters</h3>
+          <p>Our algorithm considers these key factors:</p>
+          <ul>
+            <li><strong>Temperature (Apparent):</strong> Not just the thermometer reading, but how it actually feels</li>
+            <li><strong>Humidity:</strong> Moisture in the air affects how your body regulates temperature</li>
+            <li><strong>Wind Speed:</strong> Can cool you down in heat or make cold feel colder</li>
+            <li><strong>Precipitation:</strong> Rain and snow significantly impact outdoor comfort</li>
+            <li><strong>Weather Conditions:</strong> Clear skies vs storms vs fog</li>
+            <li><strong>Air Quality (AQI):</strong> Pollutants affect breathing and overall health</li>
+            <li><strong>UV Index:</strong> Sun exposure intensity matters for prolonged outdoor activities</li>
+          </ul>
+        </div>
+
+        <h2>Dynamic Weighting: The Secret Sauce</h2>
+        <p>Here's where our algorithm gets clever. Unlike simple averages, we use <strong>dynamic weighting</strong> - the importance of each factor changes based on conditions.</p>
+
+        <h3>Temperature Severity Multipliers</h3>
+        <p>When temperatures are extreme, they dominate the comfort calculation:</p>
+        <ul>
+          <li><strong>Extreme Cold (&lt; 0°C):</strong> Weight multiplied by 2.0x</li>
+          <li><strong>Very Cold (0-5°C):</strong> Weight multiplied by 1.7x</li>
+          <li><strong>Ideal (18-26°C):</strong> Baseline weight (1.0x)</li>
+          <li><strong>Hot (30-35°C):</strong> Weight multiplied by 1.6x</li>
+          <li><strong>Extreme Heat (&gt; 35°C):</strong> Weight multiplied by 2.2x</li>
+        </ul>
+
+        <div class="info-box">
+          <strong>💡 Why This Matters:</strong> On a perfect 22°C day, a little wind might drop your comfort score by just a few points. But at -10°C, that same wind becomes dangerous, dramatically impacting the score.
+        </div>
+
+        <h2>Interconnected Adjustments</h2>
+        <p>Weather factors don't exist in isolation - they interact with each other.</p>
+
+        <h3>Heat Index (Temperature + Humidity)</h3>
+        <p>When it's hot AND humid, discomfort multiplies:</p>
+        <ul>
+          <li>At 35°C with 80% humidity, it can feel like 42°C</li>
+          <li>Our algorithm increases humidity weight up to 2.5x in these conditions</li>
+          <li>This prevents the comfort score from giving false positives</li>
+        </ul>
+
+        <h3>Wind Chill (Temperature + Wind)</h3>
+        <p>Cold becomes dangerous when combined with wind:</p>
+        <ul>
+          <li>-5°C with 30 km/h wind can feel like -15°C</li>
+          <li>Wind weight increases to 1.8x in cold conditions</li>
+          <li>Protects users from underestimating exposure risks</li>
+        </ul>
+
+        <h3>AQI-Weather Interaction</h3>
+        <p>Air quality isn't constant - weather conditions affect it:</p>
+        <ul>
+          <li><strong>Stagnant air</strong> (no wind, no rain): AQI weight ×1.8</li>
+          <li><strong>Rain washout</strong> (&gt; 1mm): AQI weight ×0.6 (air gets cleaner)</li>
+          <li><strong>Wind dispersal</strong> (&gt; 20 km/h): AQI weight ×0.7 (pollution spreads)</li>
+        </ul>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <span class="feature-icon">🎯</span>
+            <h4>Context-Aware</h4>
+            <p>Understands that same conditions feel different in different weather contexts</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">🔄</span>
+            <h4>Real-Time Adaptation</h4>
+            <p>Weights adjust automatically as conditions change throughout the day</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">📊</span>
+            <h4>Multi-Factor Analysis</h4>
+            <p>No single parameter dominates unless conditions are truly extreme</p>
+          </div>
+        </div>
+
+        <h2>The Calculation Process</h2>
+        <p>Here's how we transform weather data into your comfort score:</p>
+
+        <h3>Step 1: Individual Scoring</h3>
+        <p>Each parameter is scored from 0-100 based on optimal ranges:</p>
+        <ul>
+          <li>Temperature: 22°C = 100 points, decreasing as it moves away from ideal</li>
+          <li>Humidity: 40-60% = optimal, too dry or humid reduces score</li>
+          <li>Wind: Light breeze is perfect, strong wind reduces comfort</li>
+        </ul>
+
+        <h3>Step 2: Dynamic Weight Calculation</h3>
+        <p>Base weights are adjusted based on severity and interactions:</p>
+        <pre style="background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 8px; overflow-x: auto; font-size: 0.9rem;">
+Temperature Weight = Base (30%) × Severity Multiplier
+Humidity Weight = Base (10%) × Heat Index Factor
+Wind Weight = Base (15%) × Wind Chill Factor
+AQI Weight = Base (15%) × Weather Interaction Factor
+...
+        </pre>
+
+        <h3>Step 3: Renormalization</h3>
+        <p>After adjustments, weights are renormalized to sum to 100%, ensuring a balanced score even when some factors are amplified.</p>
+
+        <h3>Step 4: Final Score Calculation</h3>
+        <p>The weighted average produces your final comfort score:</p>
+        <pre style="background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 8px; font-size: 0.9rem;">
+Comfort Score = Σ (Parameter Score × Adjusted Weight)
+        </pre>
+
+        <h2>Real-World Example</h2>
+        <div class="highlight-box">
+          <h3>Scenario: Hot Summer Day</h3>
+          <p><strong>Conditions:</strong></p>
+          <ul>
+            <li>Temperature: 35°C</li>
+            <li>Humidity: 80%</li>
+            <li>Wind: 5 km/h (minimal)</li>
+            <li>UV Index: 9</li>
+            <li>AQI: Good</li>
+          </ul>
+          <p><strong>What Happens:</strong></p>
+          <ol>
+            <li>Heat index calculation: Feels like 42°C</li>
+            <li>Temperature weight: 30% × 2.2 = 66%</li>
+            <li>Humidity weight: 10% × 2.5 = 25%</li>
+            <li>UV weight: 5% × 2.0 = 10% (midday sun)</li>
+            <li>After renormalization: Temp dominates the score</li>
+          </ol>
+          <p><strong>Result:</strong> <span style="color: #ff6b6b; font-size: 1.3rem; font-weight: 700;">8/100</span> - Stay indoors!</p>
+          <p style="opacity: 0.9; margin-top: 1rem;">The algorithm correctly identifies this as dangerous conditions, even though AQI and precipitation are optimal.</p>
+        </div>
+
+        <h2>Pollutant-Specific AQI</h2>
+        <p>We don't just use a generic AQI number. We track six individual pollutants with health-based weighting:</p>
+        <ul>
+          <li><strong>PM2.5:</strong> Weight 1.0 (most dangerous)</li>
+          <li><strong>Ozone (O₃):</strong> Weight 0.9</li>
+          <li><strong>Nitrogen Dioxide (NO₂):</strong> Weight 0.8</li>
+          <li><strong>PM10:</strong> Weight 0.5</li>
+          <li><strong>Sulfur Dioxide (SO₂):</strong> Weight 0.4</li>
+          <li><strong>Carbon Monoxide (CO):</strong> Weight 0.3</li>
+        </ul>
+
+        <p>This ensures PM2.5 at 100 μg/m³ (very dangerous) has much more impact than PM10 at 100 μg/m³ (less harmful).</p>
+
+        <div class="cta-box">
+          <h3>Explore the Full Formula</h3>
+          <p>Want to dive even deeper? Check out our comprehensive technical documentation on the Comfort Index calculation.</p>
+          <a href="../../html/comfort-formula.html" class="cta-button">View Full Formula</a>
+        </div>
+
+        <h2>Continuous Improvement</h2>
+        <p>Our algorithm isn't static. We continuously refine it based on:</p>
+        <ul>
+          <li>User feedback on comfort accuracy</li>
+          <li>New research in meteorology and health science</li>
+          <li>Regional climate variations</li>
+          <li>Seasonal adjustment factors</li>
+        </ul>
+
+        <h2>Why This Approach Works</h2>
+        <p>By using dynamic weighting instead of static formulas, the Comfort Index adapts to real-world conditions. It understands that:</p>
+        <ul>
+          <li>Wind is helpful when hot, harmful when cold</li>
+          <li>Humidity matters much more in heat than cold</li>
+          <li>Pollution is worse in stagnant air</li>
+          <li>UV intensity varies by time of day</li>
+        </ul>
+
+        <p>This contextual intelligence is what makes WeatherWise's Comfort Index more useful than simple weather metrics.</p>
+
+        <h2>Conclusion</h2>
+        <p>The Outdoor Comfort Index represents thousands of hours of development, testing, and refinement. It's designed to give you confidence in your outdoor plans by distilling complex weather science into one simple, actionable number.</p>
+
+        <p>Next time you check your comfort score, remember there's sophisticated science working behind the scenes to keep you informed and safe!</p>
+      </div>
+
+      <div class="post-footer">
+        <div class="share-section">
+          <h4>Share this article</h4>
+          <div class="share-buttons">
+            <button class="share-btn" onclick="shareArticle('twitter')">🐦 Twitter</button>
+            <button class="share-btn" onclick="shareArticle('facebook')">📘 Facebook</button>
+            <button class="share-btn" onclick="shareArticle('linkedin')">💼 LinkedIn</button>
+          </div>
+        </div>
+        <a href="../../html/blog.html" class="back-link-footer">← Back to All Posts</a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="blog-footer">
+    <div class="footer-content">
+      <span>© 2025 <a href="https://sandipmaity.me" target="_blank" rel="noopener noreferrer" class="footer-link">Sandip Maity</a></span>
+      <span class="footer-divider">•</span>
+      <span>Powered by <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer" class="footer-link">Open-Meteo API</a></span>
+      <span class="footer-divider">•</span>
+      <span><a href="../../html/aqi-calculator-demo.html" class="footer-link">AQI Calculator</a></span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+# Netlify Redirects and Custom 404
+# Handles all 404 errors and shows custom page
+
+# Redirect all not found pages to 404.html
+/*    /404.html    404

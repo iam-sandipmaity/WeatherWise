@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌤️</text></svg>">
+
+  <!-- SEO Meta Tags -->
+  <title>WeatherWise - Your Smart Weather Companion</title>
+  <meta name="description"
+    content="Experience cinematic weather forecasting with real-time data, advanced predictions, and stunning visuals. Get accurate 16-day forecasts for locations worldwide.">
+  <meta name="keywords" content="weather, forecast, real-time weather, 16-day forecast, weather app">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="src/css/styles.css">
+  <link rel="stylesheet" href="src/css/responsive.css">
+
+  <!-- Three.js for 3D Globe (using global script for file:// compatibility) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- Preload Critical Resources -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+
+<body>
+
+  <!-- Dynamic Background System -->
+  <div class="background-container" id="backgroundContainer">
+    <div class="background-layer" id="bgLayer1"></div>
+    <div class="background-layer" id="bgLayer2"></div>
+    <div class="background-overlay"></div>
+  </div>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+
+    <!-- Main Grid Layout -->
+    <div class="main-grid">
+
+      <!-- Left Panel -->
+      <aside class="left-panel">
+
+        <!-- Branding -->
+        <div class="branding">
+          <svg class="logo-svg" width="200" height="40" viewBox="0 0 200 40" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="28" font-family="'Outfit', sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">WeatherWise</text>
+          </svg>
+          <button class="icon-button branding-search-btn" id="searchBtnMobile" aria-label="Search location" style="display: none;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Outdoor Comfort Index Meter -->
+        <div class="glass-card comfort-card">
+          <h3 class="card-title">Outdoor Comfort</h3>
+
+          <!-- Circular Meter Gauge -->
+          <div class="comfort-meter">
+            <svg class="meter-gauge" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background arc (gray) -->
+              <path id="meterBg" class="meter-bg" d="M 30 100 A 70 70 0 0 1 170 100" fill="none"
+                stroke="rgba(255,255,255,0.1)" stroke-width="12" stroke-linecap="round" />
+
+              <!-- Colored arc (gradient based on score) -->
+              <path id="meterArc" class="meter-arc" d="M 30 100 A 70 70 0 0 1 170 100" fill="none" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+
+              <!-- Center dot at pivot point -->
+              <circle cx="100" cy="100" r="5" fill="#fff" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.3))" />
+
+              <!-- Needle/Pointer (starts from center, points upward) -->
+              <line id="meterNeedle" class="meter-needle" x1="100" y1="100" x2="100" y2="40" stroke="#fff"
+                stroke-width="2.5" stroke-linecap="round" />
+
+              <!-- Score text above the meter -->
+              <text id="comfortScore" class="meter-score" x="100" y="80" text-anchor="middle" dominant-baseline="middle"
+                fill="#fff" font-size="36" font-weight="700">--</text>
+            </svg>
+
+            <!-- Label below meter -->
+            <div class="comfort-label" id="comfortLabel">Calculating...</div>
+            <div class="comfort-explanation" id="comfortExplanation"></div>
+          </div>
+
+          <!-- Details Breakdown -->
+          <div class="comfort-details">
+            <div class="detail-item">
+              <span class="detail-icon">🌡️</span>
+              <span class="detail-label">Feels like:</span>
+              <span class="detail-value" id="comfortFeels">--°C</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">💨</span>
+              <span class="detail-label">Wind:</span>
+              <span class="detail-value" id="comfortWind">-- km/h</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">🌧️</span>
+              <span class="detail-label">Rain:</span>
+              <span class="detail-value" id="comfortRain">--</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">🌫️</span>
+              <span class="detail-label">Air Quality:</span>
+              <span class="detail-value">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <span id="comfortAqi" class="aqi-badge">--</span>
+                  <span id="comfortAqiUS" class="aqi-badge" style="font-size: 0.75rem;">--</span>
+                </div>
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">☀️</span>
+              <span class="detail-label">UV Index:</span>
+              <span class="detail-value">
+                <span id="comfortUV" class="uv-badge">--</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sun & Moon Section -->
+        <div class="sun-moon-section">
+          <h3 class="section-heading">Sun & Moon</h3>
+
+          <div class="sun-moon-grid">
+            <!-- Sun Information -->
+            <div class="astro-card">
+              <div class="astro-header">
+                <span class="astro-icon">☀️</span>
+                <span class="astro-title">Sun</span>
+              </div>
+              <div class="daylight-duration" id="daylightDuration">-- hrs -- mins</div>
+              <div class="astro-times">
+                <div class="time-item">
+                  <span class="time-label">Rise</span>
+                  <span class="time-value" id="sunriseTime">--:--</span>
+                </div>
+                <div class="time-item">
+                  <span class="time-label">Set</span>
+                  <span class="time-value" id="sunsetTime">--:--</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Moon Information -->
+            <div class="astro-card">
+              <div class="astro-header">
+                <span class="astro-icon">🌙</span>
+                <span class="astro-title">Moon</span>
+              </div>
+              <div class="moon-phase" id="moonPhase">
+                <span class="moon-icon" id="moonIcon">🌕</span>
+                <span class="moon-label" id="moonLabel">Full Moon</span>
+              </div>
+              <div class="astro-times">
+                <div class="time-item">
+                  <span class="time-label">Rise</span>
+                  <span class="time-value" id="moonriseTime">--:--</span>
+                </div>
+                <div class="time-item">
+                  <span class="time-label">Set</span>
+                  <span class="time-value" id="moonsetTime">--:--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Center Section -->
+      <!-- Center: Main Weather Display -->
+      <div class="center-section">
+        <!-- Location -->
+        <div class="location-display">
+          <span id="locationName">Loading...</span>
+        </div>
+
+        <!-- Date and Time -->
+        <div style="font-size: 0.875rem; opacity: 0.7;" id="localDateTime">
+          --
+        </div>
+
+        <!-- Current Temperature -->
+        <div class="temperature-main">
+          <span id="currentTemp">--</span><span class="temperature-unit">°C</span>
+        </div>
+
+        <!-- Weather Condition -->
+        <div class="weather-condition" id="weatherCondition">
+          --
+        </div>
+
+        <!-- High/Low Temperature -->
+        <div class="temp-range">
+          <div class="temp-chip">
+            <span class="label">H:</span>
+            <span id="tempHigh">--°</span>
+          </div>
+          <div class="temp-chip">
+            <span class="label">L:</span>
+            <span id="tempLow">--°</span>
+          </div>
+        </div>
+
+        <!-- Sun & Moon Info (Mobile Only - Compact) -->
+        <div class="sun-moon-simple">
+          <div class="sun-info-compact">
+            <div class="astro-header-simple">☀️ Sun</div>
+            <div class="astro-duration" id="daylightDurationMobile">-- hrs -- mins</div>
+            <div class="astro-times-simple">
+              <span>Rise <strong id="sunriseTimeMobile">--:--</strong></span>
+              <span>Set <strong id="sunsetTimeMobile">--:--</strong></span>
+            </div>
+          </div>
+          <div class="moon-info-compact">
+            <div class="astro-header-simple">🌙 Moon</div>
+            <div class="moon-phase-simple">
+              <span id="moonIconMobile">🌕</span>
+              <span id="moonPhaseTextMobile">--</span>
+            </div>
+            <div class="astro-times-simple">
+              <span>Rise <strong id="moonriseTimeMobile">--:--</strong></span>
+              <span>Set <strong id="moonsetTimeMobile">--:--</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weather Details Grid -->
+        <div class="weather-details-grid">
+          <div class="detail-card">
+            <div class="detail-icon-large">💧</div>
+            <div class="detail-value-large" id="humidityValue">--</div>
+            <div class="detail-label-small">Humidity</div>
+          </div>
+          <div class="detail-card">
+            <div class="detail-icon-large">🌡️</div>
+            <div class="detail-value-large" id="pressureValue">--</div>
+            <div class="detail-label-small">Pressure</div>
+          </div>
+          <div class="detail-card">
+            <div class="detail-icon-large">👁️</div>
+            <div class="detail-value-large" id="visibilityValue">--</div>
+            <div class="detail-label-small">Visibility</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <aside class="right-panel">
+
+        <!-- Top Actions -->
+        <div class="top-actions">
+          <button class="icon-button" id="searchBtn" aria-label="Search location">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </button>
+          <a href="https://download.sandipmaity.me/weatherwise" target="_blank" rel="noopener noreferrer">
+            <button class="btn-primary" id="downloadBtn">Download App</button>
+          </a>
+        </div>
+
+        <!-- Area Selector (3D Globe) -->
+        <div id="globeCard">
+          <div class="globe-container-3d" id="globeContainer">
+            <!-- Three.js canvas will be inserted here -->
+          </div>
+        </div>
+
+        <!-- Recent Searches -->
+        <div class="glass-card recent-searches">
+          <div class="section-title">Recent Searches</div>
+          <div class="recent-list" id="recentList">
+            <!-- Dynamically populated by JavaScript -->
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+
+    <!-- Bottom Section: 16-Day Forecast -->
+    <section class="bottom-section forecast-section">
+
+      <h2 class="forecast-header">16-Day Forecast</h2>
+
+      <!-- Forecast Chart -->
+      <div class="forecast-chart-container">
+        <!-- Chart Type Toggle Buttons -->
+        <div class="chart-toggle-buttons" id="chartToggleButtons">
+          <button class="chart-toggle-btn active" data-type="temperature">
+            🌡️ Temperature
+          </button>
+          <button class="chart-toggle-btn" data-type="humidity">
+            💧 Humidity
+          </button>
+          <button class="chart-toggle-btn" data-type="wind">
+            💨 Wind Speed
+          </button>
+          <button class="chart-toggle-btn" data-type="rain">
+            🌧️ Rain
+          </button>
+        </div>
+        <canvas id="forecastChart" class="forecast-chart"></canvas>
+      </div>
+
+      <!-- Day Cards -->
+      <div class="forecast-days" id="forecastDays">
+        <!-- Day cards will be populated by JavaScript -->
+      </div>
+
+      <!-- Hourly Forecast Panel (shown when a day is selected) -->
+      <div class="hourly-forecast-panel" id="hourlyForecastPanel">
+        <div class="hourly-panel-header">
+          <h3 id="hourlyPanelTitle">Hourly Forecast</h3>
+          <button class="hourly-close-btn" id="hourlyCloseBtn">&times;</button>
+        </div>
+        <div class="hourly-panel-content" id="hourlyPanelContent">
+          <!-- Hourly data will be populated here -->
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Search Modal -->
+  <div class="search-modal" id="searchModal">
+    <div class="search-content">
+      <div class="search-header">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search city or coordinates (e.g., 28.7, 77.1)..."
+          autocomplete="off" />
+        <button class="locate-me-btn" id="locateMeBtn" aria-label="Use my location">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="3" />
+            <line x1="12" y1="2" x2="12" y2="6" />
+            <line x1="12" y1="18" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="6" y2="12" />
+            <line x1="18" y1="12" x2="22" y2="12" />
+          </svg>
+          <span>Locate Me</span>
+        </button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Location Permission Modal -->
+  <div class="location-permission-modal" id="locationPermissionModal">
+    <div class="location-permission-content">
+      <div class="permission-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+      </div>
+      <h2 class="permission-title">Location Access Required</h2>
+      <p class="permission-description">
+        We need your location to provide accurate weather information for your exact area.
+        <strong>Your privacy matters to us</strong> - we only use your coordinates to fetch weather data and never store or share this information.
+      </p>
+      <div class="permission-buttons">
+        <button class="btn-permission-allow" id="allowLocationBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Give Location Access</span>
+        </button>
+        <button class="btn-permission-deny" id="denyLocationBtn">
+          <span>I'll Enter Location Manually</span>
+        </button>
+      </div>
+      <p class="permission-note">💡 <strong>Recommended:</strong> Allow location access for the best experience</p>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Globe Modal -->
+  <div class="globe-modal" id="globeModal">
+    <div class="globe-modal-backdrop"></div>
+    <div class="globe-modal-content">
+      <button class="globe-modal-close" id="globeModalClose" aria-label="Close globe">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="globe-modal-instructions">
+        <p>🌍 Click anywhere on the globe to get weather for that location</p>
+      </div>
+      <div class="globe-modal-container" id="globeModalContainer">
+        <!-- Large globe will be rendered here -->
+      </div>
+      <div class="globe-modal-coords" id="globeModalCoords">
+        Hover or click to select a location
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <span>© 2025 <a href="https://sandipmaity.me" target="_blank" rel="noopener noreferrer"
+          class="footer-link">Sandip Maity</a></span>
+      <span class="footer-divider">•</span>
+      <span>Powered by <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer"
+          class="footer-link">Open-Meteo API</a></span>
+      <span class="footer-divider">•</span>
+      <span><a href="src/html/blog.html" class="footer-link">Blog</a></span>
+      <span class="footer-divider">•</span>
+      <span><a href="src/html/comfort-formula.html" class="footer-link">How is Comfort Index Calculated?</a></span>
+      <span class="footer-divider">•</span>
+      <span><a href="src/html/aqi-calculator-demo.html" class="footer-link">AQI Calculator</a></span>
+      </div>
+  </footer>
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Core Modules -->
+  <script src="src/js/weather-states.js"></script>
+  <script src="src/js/geocoding.js"></script>
+  <script src="src/js/geolocation.js"></script>
+  <script src="src/js/api.js"></script>
+  <script src="src/js/background.js"></script>
+  <script src="src/js/comfort.js"></script>
+  <script src="src/js/chart.js"></script>
+  <script src="src/threejs/globe.js"></script>
+  <script src="src/js/recent-searches.js"></script>
+  <script src="src/js/aqi-integration.js"></script>
+  <script src="src/js/responsive.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script src="src/js/app.js"></script>
+
+</body>
+
+</html>

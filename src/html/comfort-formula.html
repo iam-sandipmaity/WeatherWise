@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌤️</text></svg>">
+    
+    <title>Comfort Index Formula - WeatherWise</title>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* Design tokens matching main app */
+            --color-primary: #0E1114;
+            --color-secondary: #1F242A;
+            --color-accent: #FFFFFF;
+            --color-highlight: #4A90E2;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-bg-hover: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-blur: 20px;
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+            --font-headline: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --space-md: 1.5rem;
+            --space-lg: 2rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-primary);
+            color: var(--color-accent);
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-family: var(--font-headline);
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #5EFF9D, #4A90E2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-family: var(--font-headline);
+            font-size: 2rem;
+            margin: 2.5rem 0 1rem;
+            color: var(--color-highlight);
+        }
+
+        h3 {
+            font-family: var(--font-headline);
+            font-size: 1.5rem;
+            margin: 1.5rem 0 0.75rem;
+            opacity: 0.95;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin: 1.5rem 0;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .formula-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--color-highlight);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: var(--radius-md);
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .param-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .param-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .param-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .param-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .range-bar {
+            display: flex;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0.75rem 0;
+        }
+
+        .range-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #000;
+            padding: 0 8px;
+            white-space: nowrap;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.1), rgba(94, 255, 157, 0.1));
+            border: 1px solid rgba(74, 144, 226, 0.3);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .example-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: #5EFF9D;
+        }
+
+        .example-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        .example-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-highlight);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            background: var(--glass-bg-hover);
+            transform: translateX(-4px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th,
+        td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--color-highlight);
+        }
+
+        code {
+            background: rgba(74, 144, 226, 0.2);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .highlight {
+            color: #5EFF9D;
+            font-weight: 600;
+        }
+
+        .note {
+            background: rgba(255, 211, 61, 0.1);
+            border-left: 4px solid #FFD93D;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .parameter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <style>
+          .logo-link { display: inline-block; margin-bottom: 2rem; }
+          .logo-link svg { display: block; }
+        </style>
+        <a href="../../index.html" class="logo-link">
+          <svg width="180" height="36" viewBox="0 0 180 36" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#5EFF9D;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#4A90E2;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <text x="0" y="26" font-family="'Outfit', sans-serif" font-size="26" font-weight="700" fill="url(#logoGradient)">WeatherWise</text>
+          </svg>
+        </a>
+        <a href="../../index.html" class="back-link">
+            ← Back to Weather App
+        </a>
+
+        <h1>🌤️ Dynamic Outdoor Comfort Index</h1>
+        <p class="subtitle">A comprehensive, real-world focused algorithm that tells you how pleasant (or harsh) it
+            feels outside right now.</p>
+
+        <!-- Overview Section -->
+        <div class="section">
+            <h2>💡 What Is This?</h2>
+            <p>The Outdoor Comfort Index distills complex weather data into a single, easy-to-understand score from
+                <strong>0-100</strong>:
+            </p>
+            <ul style="margin: 1rem 0; padding-left: 2rem;">
+                <li><strong>80-100:</strong> Very Comfortable - Perfect for outdoor activities</li>
+                <li><strong>60-80:</strong> Comfortable - Generally pleasant conditions</li>
+                <li><strong>40-60:</strong> Mixed Conditions - Some discomfort expected</li>
+                <li><strong>20-40:</strong> Uncomfortable - Not ideal for extended outdoor time</li>
+                <li><strong>0-20:</strong> Avoid Outdoor Activity - Harsh or dangerous conditions</li>
+            </ul>
+
+            <div class="note">
+                <strong>🎯 Key Innovation:</strong> Unlike simple weather apps, our system uses <span
+                    class="highlight">dynamic weighting</span> - whichever factor is causing the most discomfort
+                automatically gets more importance in the final score.
+            </div>
+        </div>
+
+        <!-- Parameters Section -->
+        <div class="section">
+            <h2>📊 What We Measure</h2>
+            <p>Seven key parameters that actually affect how comfortable you feel:</p>
+
+            <div class="parameter-grid">
+                <div class="param-card">
+                    <div class="param-icon">🌡️</div>
+                    <div class="param-title">Temperature</div>
+                    <p>Adjusted by heat index (temp + humidity) or wind chill (temp + wind)</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #4169e1; flex:1">Cold</div>
+                        <div class="range-segment" style="background: #5EFF9D; flex:2">Ideal</div>
+                        <div class="range-segment" style="background: #ff6b6b; flex:1">Hot</div>
+                    </div>
+                </div>
+
+                <div class="param-card">
+                    <div class="param-icon">💧</div>
+                    <div class="param-title">Humidity</div>
+                    <p>Critical in hot weather (sticky heat), less important when cool</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #ffd93d; flex:1">Dry</div>
+                        <div class="range-segment" style="background: #5EFF9D; flex:2">Ideal</div>
+                        <div class="range-segment" style="background: #ffb84d; flex:1">Humid</div>
+                    </div>
+                </div>
+
+                <div class="param-card">
+                    <div class="param-icon">💨</div>
+                    <div class="param-title">Wind</div>
+                    <p>Harmful in cold (wind chill), helpful in heat (cooling), dangerous when very strong</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #5EFF9D; flex:1">Calm</div>
+                        <div class="range-segment" style="background: #ffd93d; flex:1">Breezy</div>
+                        <div class="range-segment" style="background: #ff6b6b; flex:1">Windy</div>
+                    </div>
+                </div>
+
+                <div class="param-card">
+                    <div class="param-icon">🌧️</div>
+                    <div class="param-title">Precipitation</div>
+                    <p>Rain/snow ruins outdoor plans - heavier precipitation = lower comfort</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #5EFF9D; flex:2">Dry</div>
+                        <div class="range-segment" style="background: #ffb84d; flex:1">Rain</div>
+                        <div class="range-segment" style="background: #ff6b6b; flex:1">Heavy</div>
+                    </div>
+                </div>
+
+                <div class="param-card">
+                    <div class="param-icon">🌫️</div>
+                    <div class="param-title">Air Quality (AQI)</div>
+                    <p>Polluted air is worse in stagnant conditions, better with rain/wind dispersion</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #5EFF9D; flex:1">Good</div>
+                        <div class="range-segment" style="background: #ffd93d; flex:1">Moderate</div>
+                        <div class="range-segment" style="background: #ff6b6b; flex:2">Poor</div>
+                    </div>
+                </div>
+
+                <div class="param-card">
+                    <div class="param-icon">☀️</div>
+                    <div class="param-title">UV Index</div>
+                    <p>More important during midday with clear skies - sunburn risk</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #5EFF9D; flex:1">Low</div>
+                        <div class="range-segment" style="background: #ffb84d; flex:1">High</div>
+                        <div class="range-segment" style="background: #ff6b6b; flex:1">Extreme</div>
+                    </div>
+                </div>
+
+                <div class="param-card">
+                    <div class="param-icon">☁️</div>
+                    <div class="param-title">Weather Conditions</div>
+                    <p>Clear skies vs storms, fog, etc. - affects visibility and comfort</p>
+                    <div class="range-bar">
+                        <div class="range-segment" style="background: #5EFF9D; flex:2">Clear</div>
+                        <div class="range-segment" style="background: #ffd93d; flex:1">Overcast</div>
+                        <div class="range-segment" style="background: #ff6b6b; flex:1">Storm</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pollutant-Specific AQI System -->
+        <div class="section">
+            <h2>🧬 Pollutant-Specific Air Quality</h2>
+            <p>Instead of a single AQI number, we track <strong>6 individual pollutants</strong> and calculate a
+                health-weighted score:</p>
+
+            <h3>Tracked Pollutants</h3>
+            <table>
+                <tr>
+                    <th>Pollutant</th>
+                    <th>Symbol</th>
+                    <th>Source</th>
+                    <th>Toxicity Weight</th>
+                </tr>
+                <tr>
+                    <td class="highlight">PM2.5</td>
+                    <td>Fine Particulate Matter</td>
+                    <td>Vehicle emissions, combustion</td>
+                    <td>1.0 (most harmful)</td>
+                </tr>
+                <tr>
+                    <td class="highlight">O₃</td>
+                    <td>Ozone</td>
+                    <td>Summer smog</td>
+                    <td>0.9</td>
+                </tr>
+                <tr>
+                    <td class="highlight">NO₂</td>
+                    <td>Nitrogen Dioxide</td>
+                    <td>Traffic pollution</td>
+                    <td>0.8</td>
+                </tr>
+                <tr>
+                    <td>PM10</td>
+                    <td>Coarse Particulate Matter</td>
+                    <td>Dust, construction</td>
+                    <td>0.5</td>
+                </tr>
+                <tr>
+                    <td>SO₂</td>
+                    <td>Sulphur Dioxide</td>
+                    <td>Industrial pollution</td>
+                    <td>0.4</td>
+                </tr>
+                <tr>
+                    <td>CO</td>
+                    <td>Carbon Monoxide</td>
+                    <td>Vehicle emissions</td>
+                    <td>0.3 (least harmful)</td>
+                </tr>
+            </table>
+
+            <div class="note">
+                <strong>🎯 Why This Matters:</strong> PM2.5 at 100 μg/m³ is far more dangerous than PM10 at 100 μg/m³.
+                Our system reflects this by weighting PM2.5 twice as heavily!
+            </div>
+
+            <h3>Reserved AQI Share (AQI ≥ 60)</h3>
+            <p>When air quality is poor, AQI gets a <strong>guaranteed minimum portion</strong> of the total weight:</p>
+
+            <table>
+                <tr>
+                    <th>AQI Value</th>
+                    <th>Reserved Share</th>
+                    <th>Impact on Score</th>
+                </tr>
+                <tr>
+                    <td>
+                        < 60</td>
+                    <td>None</td>
+                    <td>Normal dynamic weighting</td>
+                </tr>
+                <tr>
+                    <td>60-70</td>
+                    <td class="highlight">30%</td>
+                    <td>AQI becomes significant factor</td>
+                </tr>
+                <tr>
+                    <td>80-90</td>
+                    <td class="highlight">50%</td>
+                    <td>AQI dominates equally with others</td>
+                </tr>
+                <tr>
+                    <td>100-150</td>
+                    <td class="highlight">70%</td>
+                    <td>AQI heavily dominates</td>
+                </tr>
+                <tr>
+                    <td>200-300</td>
+                    <td class="highlight">90%</td>
+                    <td>AQI almost entirely controls score</td>
+                </tr>
+                <tr>
+                    <td>> 300</td>
+                    <td class="highlight">95%</td>
+                    <td>Extreme danger - AQI controls score</td>
+                </tr>
+            </table>
+
+            <div class="example-box">
+                <div class="example-title">Example: PM2.5-Heavy Pollution (Delhi Winter)</div>
+                <div class="example-data">
+                    <div class="example-item">PM2.5: 110 μg/m³</div>
+                    <div class="example-item">PM10: 112 μg/m³</div>
+                    <div class="example-item">NO₂: 18 μg/m³</div>
+                    <div class="example-item">O₃: 67 μg/m³</div>
+                </div>
+                <p><strong>What Happens:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>PM2.5 scores only <code>8/100</code> (very unhealthy)</li>
+                    <li>PM2.5 has highest toxicity weight (1.0)</li>
+                    <li>Health-weighted score: <code>8/100</code> from PM2.5</li>
+                    <li>European AQI: <code>127</code> → Reserved share: <code>70%</code></li>
+                    <li><strong>Result:</strong> AQI gets 70% of weight, temp/wind/etc share 30%</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Final Comfort:</strong> <span
+                        style="color: #ff6b6b; font-size: 1.2rem; font-weight: 700;">~15/100</span> - Avoid Outdoor
+                    Activity</p>
+                <p style="margin-top: 0.5rem; opacity: 0.9;">Dominant Pollutant: <span class="highlight">PM2.5</span>
+                </p>
+            </div>
+
+            <div class="formula-box">
+                <strong>Two-Step AQI Process:</strong><br><br>
+                1. <code>AQI Value (0-500)</code> → Determines reserved share + labels<br>
+                2. <code>Pollutant Comfort (0-100)</code> → Health-weighted score for calculation<br><br>
+                <em style="opacity: 0.8;">This separation ensures the score accurately reflects health risk while
+                    displaying familiar AQI values.</em>
+            </div>
+        </div>
+
+        <!-- Dynamic Weighting Section -->
+        <div class="section">
+            <h2>⚖️ Dynamic Weighting - The Secret Sauce</h2>
+            <p>The algorithm starts with baseline weights, then <strong>automatically adjusts</strong> based on
+                severity:</p>
+
+            <h3>Temperature Severity Multipliers</h3>
+            <table>
+                <tr>
+                    <th>Condition</th>
+                    <th>Temp Range</th>
+                    <th>Weight Multiplier</th>
+                    <th>Impact</th>
+                </tr>
+                <tr>
+                    <td>❄️ Extreme Cold</td>
+                    <td>&lt; 0°C</td>
+                    <td class="highlight">×2.0</td>
+                    <td>Temperature dominates the score</td>
+                </tr>
+                <tr>
+                    <td>🥶 Very Cold</td>
+                    <td>0-5°C</td>
+                    <td class="highlight">×1.7</td>
+                    <td>Cold is very uncomfortable</td>
+                </tr>
+                <tr>
+                    <td>🌤️ Ideal</td>
+                    <td>18-26°C</td>
+                    <td>×1.0</td>
+                    <td>Baseline weight (perfect conditions)</td>
+                </tr>
+                <tr>
+                    <td>🔥 Hot</td>
+                    <td>30-35°C</td>
+                    <td class="highlight">×1.6</td>
+                    <td>Heat is uncomfortable</td>
+                </tr>
+                <tr>
+                    <td>🌡️ Extreme Heat</td>
+                    <td>&gt; 35°C</td>
+                    <td class="highlight">×2.2</td>
+                    <td>Heat dominates the score</td>
+                </tr>
+            </table>
+
+            <h3>Interconnected Adjustments</h3>
+
+            <div class="example-box">
+                <div class="example-title">🌡️ + 💧 Heat Index (Hot + Humid)</div>
+                <p>When temperature > 28°C AND humidity > 60%:</p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>Humidity weight increases up to <code>×2.5</code></li>
+                    <li>Effective temperature calculated using heat index formula</li>
+                    <li><strong>Result:</strong> 35°C with 80% humidity feels like 42°C</li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">🌡️ + 💨 Wind Chill (Cold + Windy)</div>
+                <p>When temperature < 10°C AND wind> 15 km/h:</p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>Wind weight increases to <code>×1.8</code></li>
+                    <li>Effective temperature calculated using wind chill formula</li>
+                    <li><strong>Result:</strong> -5°C with 30 km/h wind feels like -15°C</li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">🌫️ + 🌧️ AQI-Weather Interaction</div>
+                <p>Pollution impact changes based on weather:</p>
+                <ul style="margin-left: 1.5rem;">
+                    <li><strong>Stagnant Air</strong> (no wind, no rain): AQI weight <code>×1.8</code></li>
+                    <li><strong>Rain Washout</strong> (rain > 1mm): AQI weight <code>×0.6</code> (cleaner air)</li>
+                    <li><strong>Wind Dispersal</strong> (wind > 20 km/h): AQI weight <code>×0.7</code></li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">☀️ UV Context Awareness</div>
+                <p>UV importance varies by time and conditions:</p>
+                <ul style="margin-left: 1.5rem;">
+                    <li><strong>Peak Sun</strong> (10AM-4PM, clear sky, UV ≥ 6): UV weight <code>×2.0</code></li>
+                    <li><strong>Early/Late or Cloudy</strong>: UV weight <code>×0.5</code></li>
+                </ul>
+            </div>
+
+            <div class="formula-box">
+                <strong>Weight Adjustment Process:</strong><br><br>
+                1. Start with base weights<br>
+                2. Apply severity multipliers for each parameter<br>
+                3. Apply interdependent adjustments (heat index, wind chill, AQI-weather, UV-time)<br>
+                4. Renormalize so weights sum to 100%<br>
+                5. Calculate: <code>finalScore = Σ(parameter_score × adjusted_weight)</code>
+            </div>
+        </div>
+
+        <!-- Real-World Examples -->
+        <div class="section">
+            <h2>🌍 Real-World Examples</h2>
+
+            <div class="example-box">
+                <div class="example-title">Scenario 1: Extreme Cold + Wind</div>
+                <div class="example-data">
+                    <div class="example-item">🌡️ Temp: -5°C</div>
+                    <div class="example-item">💨 Wind: 30 km/h</div>
+                    <div class="example-item">🌫️ AQI: Good</div>
+                    <div class="example-item">🌧️ Precip: 0mm</div>
+                </div>
+                <p><strong>What Happens:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>Wind chill makes it feel like <code>-15°C</code></li>
+                    <li>Temperature weight: <code>30% × 2.0 = 60%</code></li>
+                    <li>Wind weight: <code>15% × 1.8 = 27%</code></li>
+                    <li>Other parameters compressed to <code>13%</code></li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Final Score:</strong> <span
+                        style="color: #ff6b6b; font-size: 1.3rem; font-weight: 700;">12/100</span> - Avoid Outdoor
+                    Activity</p>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">Scenario 2: Hot + Humid</div>
+                <div class="example-data">
+                    <div class="example-item">🌡️ Temp: 35°C</div>
+                    <div class="example-item">💧 Humidity: 80%</div>
+                    <div class="example-item">💨 Wind: 5 km/h</div>
+                    <div class="example-item">☀️ UV: 9</div>
+                </div>
+                <p><strong>What Happens:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>Heat index makes it feel like <code>42°C</code></li>
+                    <li>Temperature weight: <code>30% × 2.2 = 66%</code></li>
+                    <li>Humidity weight: <code>10% × 2.5 = 25%</code></li>
+                    <li>UV weight (midday): <code>5% × 2.0 = 10%</code></li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Final Score:</strong> <span
+                        style="color: #ff6b6b; font-size: 1.3rem; font-weight: 700;">8/100</span> - Avoid Outdoor
+                    Activity</p>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">Scenario 3: Heavy Rain but Mild Temp</div>
+                <div class="example-data">
+                    <div class="example-item">🌡️ Temp: 22°C</div>
+                    <div class="example-item">🌧️ Rain: 15mm</div>
+                    <div class="example-item">💨 Wind: 10 km/h</div>
+                    <div class="example-item">🌫️ AQI: Good</div>
+                </div>
+                <p><strong>What Happens:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>Precipitation weight: <code>20% × 3.0 = 60%</code> (heavy rain dominates)</li>
+                    <li>Temperature near ideal but doesn't matter</li>
+                    <li>Rain makes outdoor activity miserable despite good temp</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Final Score:</strong> <span
+                        style="color: #ffb84d; font-size: 1.3rem; font-weight: 700;">28/100</span> - Uncomfortable</p>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">Scenario 4: Mild but Very Polluted</div>
+                <div class="example-data">
+                    <div class="example-item">🌡️ Temp: 24°C</div>
+                    <div class="example-item">💧 Humidity: 50%</div>
+                    <div class="example-item">💨 Wind: 3 km/h (stagnant)</div>
+                    <div class="example-item">🌫️ AQI: 180 (Very Unhealthy)</div>
+                </div>
+                <p><strong>What Happens:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>Stagnant air makes pollution worse</li>
+                    <li>AQI weight: <code>15% × 1.8 = 27%</code> becomes largest single factor</li>
+                    <li>Temperature perfect but air quality ruins it</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Final Score:</strong> <span
+                        style="color: #ffb84d; font-size: 1.3rem; font-weight: 700;">32/100</span> - Uncomfortable</p>
+            </div>
+
+            <div class="example-box">
+                <div class="example-title">Scenario 5: Perfect Spring Day</div>
+                <div class="example-data">
+                    <div class="example-item">🌡️ Temp: 22°C</div>
+                    <div class="example-item">💧 Humidity: 45%</div>
+                    <div class="example-item">💨 Wind: 8 km/h</div>
+                    <div class="example-item">☀️ UV: 4</div>
+                    <div class="example-item">🌫️ AQI: 15</div>
+                    <div class="example-item">🌧️ Rain: 0mm</div>
+                </div>
+                <p><strong>What Happens:</strong></p>
+                <ul style="margin-left: 1.5rem;">
+                    <li>All parameters in ideal ranges</li>
+                    <li>No severity multipliers triggered</li>
+                    <li>Baseline weights apply normally</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Final Score:</strong> <span
+                        style="color: #5EFF9D; font-size: 1.3rem; font-weight: 700;">95/100</span> - Very Comfortable
+                </p>
+            </div>
+        </div>
+
+        <!-- Technical Details -->
+        <div class="section">
+            <h2>🔬 Technical Implementation</h2>
+
+            <h3>Heat Index Formula</h3>
+            <div class="formula-box">
+                HI = -8.78 + 1.61T + 2.34RH - 0.146T·RH - 0.012T² - 0.016RH² + 0.00064T²·RH + 0.00072T·RH² +
+                0.000038T²·RH²<br><br>
+                <em style="opacity: 0.7; font-size: 0.9em;">Where T = temperature (°C), RH = relative humidity
+                    (%)</em><br>
+                <em style="opacity: 0.7; font-size: 0.9em;">Only applied when T > 27°C</em>
+            </div>
+
+            <h3>Wind Chill Formula</h3>
+            <div class="formula-box">
+                WC = 13.12 + 0.6215T - 11.37v^0.16 + 0.3965Tv^0.16<br><br>
+                <em style="opacity: 0.7; font-size: 0.9em;">Where T = temperature (°C), v = wind speed (km/h)</em><br>
+                <em style="opacity: 0.7; font-size: 0.9em;">Only applied when T < 10°C and v> 4.8 km/h</em>
+            </div>
+
+            <h3>Pollutant Scoring Functions</h3>
+            <table>
+                <tr>
+                    <th>Pollutant</th>
+                    <th>Excellent</th>
+                    <th>Good</th>
+                    <th>Moderate</th>
+                    <th>Unhealthy</th>
+                </tr>
+                <tr>
+                    <td>PM2.5 (μg/m³)</td>
+                    <td>≤ 12</td>
+                    <td>≤ 25</td>
+                    <td>≤ 35</td>
+                    <td>> 35</td>
+                </tr>
+                <tr>
+                    <td>PM10 (μg/m³)</td>
+                    <td>≤ 25</td>
+                    <td>≤ 50</td>
+                    <td>≤ 90</td>
+                    <td>> 90</td>
+                </tr>
+                <tr>
+                    <td>NO₂ (μg/m³)</td>
+                    <td>≤ 20</td>
+                    <td>≤ 40</td>
+                    <td>≤ 70</td>
+                    <td>> 70</td>
+                </tr>
+                <tr>
+                    <td>O₃ (μg/m³)</td>
+                    <td>≤ 50</td>
+                    <td>≤ 70</td>
+                    <td>≤ 85</td>
+                    <td>> 85</td>
+                </tr>
+            </table>
+
+            <h3>Final Comfort Score</h3>
+            <div class="formula-box">
+                <strong>Step 1: Calculate Individual Scores (0-100)</strong><br>
+                Each parameter scored on 0-100 scale<br><br>
+
+                <strong>Step 2: Determine Dynamic Weights</strong><br>
+                Base weights × severity multipliers → renormalized to sum to 1.0<br><br>
+
+                <strong>Step 3: Reserved AQI Share (if AQI ≥ 60)</strong><br>
+                If AQI ≥ 60: aqiShare = 30-95% based on AQI value<br>
+                Other parameters share remaining (1 - aqiShare)<br><br>
+
+                <strong>Step 4: Final Score</strong><br>
+                Score = Σ (parameter_score × adjusted_weight)<br><br>
+                = (temp_score × W_temp) +<br>
+                &nbsp;&nbsp;(humidity_score × W_humidity) +<br>
+                &nbsp;&nbsp;(wind_score × W_wind) +<br>
+                &nbsp;&nbsp;(precip_score × W_precip) +<br>
+                &nbsp;&nbsp;(weather_score × W_weather) +<br>
+                &nbsp;&nbsp;(aqi_score × W_aqi) +<br>
+                &nbsp;&nbsp;(uv_score × W_uv)
+            </div>
+        </div>
+
+        <!-- Interactive Calculator -->
+        <div class="section">
+            <h2>🧮 Interactive Calculator</h2>
+            <p>Experiment with different values to see how the comfort score changes:</p>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Temperature (°C)</label>
+                    <input type="range" id="calcTemp" min="-20" max="45" value="22" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 0.25rem;"><span id="calcTempValue">22</span>°C</div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Humidity (%)</label>
+                    <input type="range" id="calcHumidity" min="0" max="100" value="50" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 0.25rem;"><span id="calcHumidityValue">50</span>%</div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Wind Speed (km/h)</label>
+                    <input type="range" id="calcWind" min="0" max="80" value="10" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 0.25rem;"><span id="calcWindValue">10</span> km/h</div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Precipitation (mm)</label>
+                    <input type="range" id="calcPrecip" min="0" max="20" value="0" step="0.5" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 0.25rem;"><span id="calcPrecipValue">0</span> mm</div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">AQI (European)</label>
+                    <input type="range" id="calcAQI" min="0" max="300" value="25" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 0.25rem;"><span id="calcAQIValue">25</span></div>
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">UV Index</label>
+                    <input type="range" id="calcUV" min="0" max="15" value="4" step="0.5" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 0.25rem;"><span id="calcUVValue">4</span></div>
+                </div>
+            </div>
+
+            <div
+                style="background: linear-gradient(135deg, rgba(94, 255, 157, 0.15), rgba(74, 144, 226, 0.15)); border: 2px solid var(--color-highlight); border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0; text-align: center;">
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">COMFORT SCORE</div>
+                <div style="font-size: 4rem; font-weight: 700; color: #5EFF9D; margin: 1rem 0;" id="calcScore">--</div>
+                <div style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;" id="calcLabel">--</div>
+                <div style="font-size: 0.95rem; font-style: italic; opacity: 0.8;" id="calcExplanation">--</div>
+
+                <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.2);">
+                    <h4 style="margin-bottom: 1rem; opacity: 0.9;">Weight Distribution</h4>
+                    <div id="calcWeights"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; font-size: 0.85rem;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to App -->
+        <div style="text-align: center; margin: 3rem 0;">
+            <a href="../../index.html" class="back-link" style="display: inline-flex;">
+                ← Back to Weather App
+            </a>
+        </div>
+    </div>
+
+    <script src="../js/comfort.js"></script>
+    <script>
+        // Interactive Calculator Logic
+        const inputs = {
+            temp: document.getElementById('calcTemp'),
+            humidity: document.getElementById('calcHumidity'),
+            wind: document.getElementById('calcWind'),
+            precip: document.getElementById('calcPrecip'),
+            aqi: document.getElementById('calcAQI'),
+            uv: document.getElementById('calcUV')
+        };
+
+        const values = {
+            temp: document.getElementById('calcTempValue'),
+            humidity: document.getElementById('calcHumidityValue'),
+            wind: document.getElementById('calcWindValue'),
+            precip: document.getElementById('calcPrecipValue'),
+            aqi: document.getElementById('calcAQIValue'),
+            uv: document.getElementById('calcUVValue')
+        };
+
+        const outputs = {
+            score: document.getElementById('calcScore'),
+            label: document.getElementById('calcLabel'),
+            explanation: document.getElementById('calcExplanation'),
+            weights: document.getElementById('calcWeights')
+        };
+
+        function updateCalculator() {
+            // Update value displays
+            values.temp.textContent = inputs.temp.value;
+            values.humidity.textContent = inputs.humidity.value;
+            values.wind.textContent = inputs.wind.value;
+            values.precip.textContent = parseFloat(inputs.precip.value).toFixed(1);
+            values.aqi.textContent = inputs.aqi.value;
+            values.uv.textContent = parseFloat(inputs.uv.value).toFixed(1);
+
+            // Build mock current weather object
+            const mockCurrent = {
+                temperature: parseFloat(inputs.temp.value),
+                apparent_temperature: parseFloat(inputs.temp.value),
+                relative_humidity_2m: parseFloat(inputs.humidity.value),
+                wind_speed_10m: parseFloat(inputs.wind.value),
+                precipitation: parseFloat(inputs.precip.value),
+                weather_code: 0,
+                cloud_cover: 50
+            };
+
+            const mockAQI = parseFloat(inputs.aqi.value);
+            const mockUV = parseFloat(inputs.uv.value);
+
+            // Calculate comfort score
+            const result = ComfortIndex.compute(mockCurrent, mockAQI, mockUV, 12);
+
+            // Update outputs
+            outputs.score.textContent = result.score;
+            outputs.score.style.color = result.color;
+            outputs.label.textContent = result.label;
+            outputs.explanation.textContent = result.explanation || '';
+
+            // Update weights display
+            if (result.details && result.details.weights) {
+                outputs.weights.innerHTML = Object.entries(result.details.weights)
+                    .map(([key, value]) => `<div><strong>${key}:</strong> ${value}</div>`)
+                    .join('');
+            }
+        }
+
+        // Attach event listeners
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', updateCalculator);
+        });
+
+        // Initial calculation
+        updateCalculator();
+    </script>
+</body>
+
+</html>
